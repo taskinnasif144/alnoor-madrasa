@@ -341,6 +341,8 @@ function initDonateForm() {
 
 /* --- Language Toggle (Eng <-> বাং, data-bn swap) --- */
 function initLangToggle() {
+  // Markup contract: Eng is the first pill, বাং the second (the CSS pill styles
+  // make the same :first-child/:last-child assumption).
   const links = document.querySelectorAll('.lang-toggle a');
   if (links.length < 2) return;
   const enLink = links[0];
@@ -349,12 +351,18 @@ function initLangToggle() {
   function applyLang(lang) {
     const isBn = lang === 'bn';
     document.documentElement.lang = isBn ? 'bn' : 'en';
+    // Save-once guard: the first pass stashes the original English in data-en,
+    // so a later toggle never overwrites the backup with already-swapped text.
     document.querySelectorAll('[data-bn]:not(.btn-text)').forEach((el) => {
       if (!el.hasAttribute('data-en')) {
         el.setAttribute('data-en', el.textContent);
       }
       el.textContent = isBn ? el.getAttribute('data-bn') : el.getAttribute('data-en');
     });
+    // .btn-text has no text nodes: its visible label lives in data-front/data-back
+    // attributes that the CSS flip reads through ::before/::after, so a textContent
+    // swap would do nothing here. Both faces are backed up once and restored from
+    // the backups (a single data-bn string drives both faces in Bangla).
     document.querySelectorAll('.btn-text[data-bn]').forEach((el) => {
       if (!el.hasAttribute('data-front-en')) {
         el.setAttribute('data-front-en', el.getAttribute('data-front') || '');
@@ -362,7 +370,7 @@ function initLangToggle() {
       }
       const val = isBn ? el.getAttribute('data-bn') : el.getAttribute('data-front-en');
       el.setAttribute('data-front', val);
-      el.setAttribute('data-back', val);
+      el.setAttribute('data-back', isBn ? val : (el.getAttribute('data-back-en') || val));
     });
     document.querySelectorAll('[data-bn-ph]').forEach((el) => {
       if (!el.hasAttribute('data-ph-en')) {
