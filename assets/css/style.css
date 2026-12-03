@@ -1,5 +1,5 @@
 /* ========================================
-   Al-Noor Madrasa - Custom Stylesheet
+   Khagatua Kendriyo Jame Masjid - Custom Stylesheet
    Palette: Emerald #0B6E4F + Gold #D4AF37 + Cream #FAF7F0
    ======================================== */
 
@@ -20,8 +20,8 @@
   --white: #FFFFFF;
   --black: #000000;
   --th-border-color: #E6E0D2;
-  --title-font: 'Playfair Display', serif;
-  --body-font: 'Inter', sans-serif;
+  --title-font: 'Playfair Display', 'Noto Sans Bengali', serif;
+  --body-font: 'Inter', 'Noto Sans Bengali', sans-serif;
   --section-space: 120px;
   --container-width: 1240px;
 }
@@ -196,11 +196,12 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .preloader-inner { text-align: center; }
 .preloader-inner .logo-text {
   font-family: var(--title-font);
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 700;
   color: var(--theme-color2);
   margin-bottom: 20px;
 }
+.preloader-inner .logo-text small { display:block; font-family: var(--body-font); font-size: 14px; font-weight: 500; color: var(--white); margin-top: 6px; }
 .preloader-inner .loading-text {
   display: flex;
   gap: 4px;
@@ -315,7 +316,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 }
 .header-logo .logo-text {
   font-family: var(--title-font);
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--theme-color);
   line-height: 1.1;
@@ -1343,6 +1344,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   font-weight: 700;
   color: var(--white);
 }
+.footer-about .footer-logo span small { display:block; font-family: var(--body-font); font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.7); margin-top: 2px; }
 .footer-about p { font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
 .footer-contact-item {
   display: flex;

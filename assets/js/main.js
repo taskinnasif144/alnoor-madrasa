@@ -1,5 +1,5 @@
 /* ========================================
-   Al-Noor Madrasa - Main JavaScript
+   Khagatua Kendriyo Jame Masjid - Main JavaScript
    Vanilla JS, no jQuery
    ======================================== */
 
@@ -339,17 +339,50 @@ function initDonateForm() {
   });
 }
 
-/* --- Language Toggle (visual stub) --- */
+/* --- Language Toggle (Eng <-> বাং, data-bn swap) --- */
 function initLangToggle() {
-  const toggleLinks = document.querySelectorAll('.lang-toggle a');
-  if (!toggleLinks.length) return;
-  toggleLinks.forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      toggleLinks.forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
+  const links = document.querySelectorAll('.lang-toggle a');
+  if (links.length < 2) return;
+  const enLink = links[0];
+  const bnLink = links[1];
+
+  function applyLang(lang) {
+    const isBn = lang === 'bn';
+    document.documentElement.lang = isBn ? 'bn' : 'en';
+    document.querySelectorAll('[data-bn]:not(.btn-text)').forEach((el) => {
+      if (!el.hasAttribute('data-en')) {
+        el.setAttribute('data-en', el.textContent);
+      }
+      el.textContent = isBn ? el.getAttribute('data-bn') : el.getAttribute('data-en');
     });
-  });
+    document.querySelectorAll('.btn-text[data-bn]').forEach((el) => {
+      if (!el.hasAttribute('data-front-en')) {
+        el.setAttribute('data-front-en', el.getAttribute('data-front') || '');
+        el.setAttribute('data-back-en', el.getAttribute('data-back') || '');
+      }
+      const val = isBn ? el.getAttribute('data-bn') : el.getAttribute('data-front-en');
+      el.setAttribute('data-front', val);
+      el.setAttribute('data-back', val);
+    });
+    document.querySelectorAll('[data-bn-ph]').forEach((el) => {
+      if (!el.hasAttribute('data-ph-en')) {
+        el.setAttribute('data-ph-en', el.getAttribute('placeholder') || '');
+      }
+      el.setAttribute('placeholder', isBn ? el.getAttribute('data-bn-ph') : el.getAttribute('data-ph-en'));
+    });
+    links.forEach((a) => a.classList.remove('active'));
+    (isBn ? bnLink : enLink).classList.add('active');
+    try { localStorage.setItem('site-lang', lang); } catch (e) { /* storage unavailable */ }
+  }
+
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    applyLang(a === bnLink ? 'bn' : 'en');
+  }));
+
+  let saved = null;
+  try { saved = localStorage.getItem('site-lang'); } catch (e) { saved = null; }
+  if (saved === 'bn') applyLang('bn');
 }
 
 /* --- Active nav link highlighting --- */
