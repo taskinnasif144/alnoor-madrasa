@@ -63,6 +63,18 @@ Check "main.js stub comment removed" ($js -notmatch 'visual stub') "still labele
 # 8. Research note saved
 Check "research note exists" (Test-Path "$root\docs\research\2026-12-02-brand-and-toggle-status.md") "docs/research/2026-12-02-brand-and-toggle-status.md missing"
 
+# 9. Hero swap state (two new photos installed, root clean, hero shrunk to 2 slides)
+$rootImgs = @(Get-ChildItem -Path $root -File | Where-Object { $_.Extension -match '^\.(jpg|jpeg|png|webp|gif)$' })
+Check "no image files in repo root" ($rootImgs.Count -eq 0) ("found: " + (($rootImgs | ForEach-Object { $_.Name }) -join ", "))
+$heroNames = ((Get-ChildItem "$root\assets\img\hero" -File | ForEach-Object { $_.Name }) | Sort-Object) -join ","
+Check "hero dir is exactly hero-1.jpg + hero-2.jpg" ($heroNames -eq "hero-1.jpg,hero-2.jpg") ("got: " + $heroNames)
+$idx = Get-Content "$root\index.html" -Raw
+$slideCount = ([regex]::Matches($idx, 'class="hero-slide[" ]')).Count
+$tabCount = ([regex]::Matches($idx, 'class="tab-btn')).Count
+Check "index has exactly 2 hero slides" ($slideCount -eq 2) ("got $slideCount")
+Check "index has exactly 2 tab buttons" ($tabCount -eq 2) ("got $tabCount")
+Check "index has no hero-3 reference" ($idx -notmatch 'hero-3') "still referenced"
+
 Write-Host ""
 if ($fail.Count -eq 0) { Write-Host "ALL CHECKS PASSED"; exit 0 }
 else { Write-Host "$($fail.Count) CHECK(S) FAILED"; exit 1 }
