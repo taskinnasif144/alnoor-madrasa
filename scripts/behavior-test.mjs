@@ -148,7 +148,20 @@ try {
   check('CONTACT BN: submit button label swapped', await evaluate(`(() => { const b = document.querySelector('.contact-form .btn-text'); return b.getAttribute('data-front') === b.getAttribute('data-bn') && b.getAttribute('data-back') === b.getAttribute('data-bn'); })()`));
   check('CONTACT BN: no elements lost', (await evaluate(`document.querySelectorAll('[data-bn]').length`)) > 30);
 
-  // --- 7. Console clean -----------------------------------------------------
+  // --- 7. Hero slider: autoplay + tab click (2-slide config) ---------------
+  await goto(`${BASE}/index.html`);
+  await waitFor(`document.querySelector('.preloader')?.classList.contains('loaded')`, 6000, 'preloader');
+  const h1a = await evaluate(`document.querySelector('.hero-slide.active .hero-title').textContent.trim()`);
+  const slide2H1 = await evaluate(`document.querySelectorAll('.hero-slide')[1].querySelector('.hero-title').textContent.trim()`);
+  await sleep(7300); // autoplay fires at 6s, fade takes 0.8s
+  const h1b = await evaluate(`document.querySelector('.hero-slide.active .hero-title').textContent.trim()`);
+  check('SLIDER: autoplay advanced to slide 2', h1b === slide2H1 && h1b !== h1a, `${h1a} -> ${h1b}`);
+  await evaluate(`document.querySelectorAll('.hero-tabs .tab-btn')[0].click(); true`);
+  await sleep(400);
+  const backTo1 = await evaluate(`document.querySelector('.hero-slide.active .hero-title').textContent.trim()`);
+  check('SLIDER: tab 01 click returns to slide 1', backTo1 === h1a, backTo1);
+
+  // --- 8. Console clean -----------------------------------------------------
   await sleep(500);
   check('console: zero errors across whole run', consoleErrors.length === 0, consoleErrors.slice(0, 5).join(' | ') || 'clean');
 
